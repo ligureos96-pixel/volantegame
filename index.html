@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Escape Room: El Archivo de la Caridad</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; text-align: center; background: #2c3e50; color: white; padding: 20px; }
+        .candado { background: #34495e; padding: 30px; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.5); display: none; margin: 20px auto; max-width: 500px; transition: 0.5s; }
+        .activo { display: block; animation: aparecer 0.5s; }
+        
+        /* Animaciones */
+        @keyframes shake { 0%, 100% {transform: translateX(0);} 25% {transform: translateX(-10px);} 75% {transform: translateX(10px);} }
+        @keyframes aparecer { from {opacity: 0; transform: scale(0.9);} to {opacity: 1; transform: scale(1);} }
+        .error { animation: shake 0.3s; border: 2px solid #e74c3c; }
+
+        input { padding: 12px; margin: 10px; border-radius: 5px; border: none; width: 250px; }
+        button { padding: 10px 20px; cursor: pointer; border: none; color: white; font-weight: bold; margin: 5px; transition: 0.3s; }
+        .btn-abrir { background: #e67e22; }
+        .btn-pista { background: #27ae60; }
+        button:hover { opacity: 0.8; }
+        
+        #timer-container { font-size: 2.5em; color: #e74c3c; font-weight: bold; margin: 20px; position: sticky; top: 0; }
+        #final { display: none; padding: 40px; }
+        footer { margin-top: 50px; font-size: 0.9em; color: #bdc3c7; }
+    </style>
+</head>
+<body>
+
+    <h1>Escape Room: El Archivo de la Caridad</h1>
+    <div id="timer-container">Tiempo: <span id="timer">30:00</span></div>
+
+    <div id="c1" class="candado activo">
+        <p><b>Reto 1 (DSI):</b> Virtud social de la determinación firme por el bien común.</p>
+        <input type="text" id="input1" placeholder="Respuesta...">
+        <button class="btn-abrir" onclick="verificar(1, 'SOLIDARIDAD')">Abrir Candado</button>
+        <button class="btn-pista" onclick="mostrarPista(1)">Pista</button>
+    </div>
+
+    <div id="c2" class="candado">
+        <p><b>Reto 2 (Bioética):</b> Principio sobre la protección de la vida humana.</p>
+        <input type="text" id="input2" placeholder="Respuesta...">
+        <button class="btn-abrir" onclick="verificar(2, 'DIGNIDAD')">Abrir Candado</button>
+        <button class="btn-pista" onclick="mostrarPista(2)">Pista</button>
+    </div>
+
+    <div id="c3" class="candado">
+        <p><b>Reto 3 (Apologética):</b> Transmisión de la fe, pilar junto a la Escritura.</p>
+        <input type="text" id="input3" placeholder="Respuesta...">
+        <button class="btn-abrir" onclick="verificar(3, 'TRADICION')">Abrir Candado</button>
+        <button class="btn-pista" onclick="mostrarPista(3)">Pista</button>
+    </div>
+
+    <div id="c4" class="candado">
+        <p><b>Reto 4 (Milagros):</b> Lanciano: estudio científico del tejido encontrado.</p>
+        <input type="text" id="input4" placeholder="Respuesta...">
+        <button class="btn-abrir" onclick="verificar(4, 'CORAZON')">Abrir Candado</button>
+        <button class="btn-pista" onclick="mostrarPista(4)">Pista</button>
+    </div>
+
+    <div id="final">
+        <h2>¡Felicidades, Investigador!</h2>
+        <p>Has restaurado la verdad y escapado del archivo.</p>
+        <button class="btn-abrir" onclick="location.reload()">Reiniciar Juego</button>
+    </div>
+
+    <footer>
+        <p>Realizado por: Carlos Yoel, Alex Ayala, Pablo Medina y Adrian Ponce</p>
+    </footer>
+
+    <script>
+        // Configuración del Temporizador (30 minutos)
+        let tiempo = 30 * 60;
+        const display = document.getElementById('timer');
+        
+        const countdown = setInterval(() => {
+            let mins = Math.floor(tiempo / 60);
+            let secs = tiempo % 60;
+            display.textContent = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            
+            if (tiempo <= 0) {
+                clearInterval(countdown);
+                alert("¡TIEMPO AGOTADO!");
+                location.reload();
+            }
+            tiempo--;
+        }, 1000);
+
+        // Base de datos del juego
+        const respuestas = { 1: "SOLIDARIDAD", 2: "DIGNIDAD", 3: "TRADICION", 4: "CORAZON" };
+        const pistas = {
+            1: "Busca en Catholic.net sobre 'la virtud social' y el bien común.",
+            2: "Es el valor absoluto que tiene toda persona humana.",
+            3: "Es el conjunto de enseñanzas que no están escritas en la Biblia pero que la Iglesia protege.",
+            4: "El milagro de Lanciano reveló tejido muscular del órgano que bombea la sangre."
+        };
+
+        // Función para mostrar pistas
+        function mostrarPista(num) {
+            alert(pistas[num]);
+        }
+
+        // Función lógica de verificación con efectos visuales
+        function verificar(num, correcto) {
+            let el = document.getElementById('c' + num);
+            let inputField = document.getElementById('input' + num);
+            let valor = inputField.value.toUpperCase().trim();
+            
+            // Truco de Administrador
+            if (valor === "ADMIN") {
+                let pass = prompt("Contraseña de Administrador:");
+                if (pass === "nairda123") {
+                    alert("LISTA MAESTRA: " + JSON.stringify(respuestas));
+                }
+                inputField.value = "";
+                return;
+            }
+            
+            // Validación de respuesta correcta
+            if (valor === correcto) {
+                el.style.opacity = '0'; // Aplica desvanecimiento
+                setTimeout(() => {
+                    el.style.display = 'none';
+                    el.classList.remove('activo');
+                    
+                    // Comprueba si existe el siguiente candado
+                    let siguiente = document.getElementById('c' + (num + 1));
+                    if (siguiente) {
+                        siguiente.style.display = 'block';
+                        siguiente.classList.add('activo');
+                    } else {
+                        document.getElementById('final').style.display = 'block';
+                        clearInterval(countdown); // Detiene el reloj al ganar
+                    }
+                }, 500);
+            } else {
+                // Validación incorrecta: activa animación de temblor
+                el.classList.add('error');
+                setTimeout(() => el.classList.remove('error'), 300);
+                alert("¡Incorrecto! Busca en Catholic.net");
+            }
+        }
+    </script>
+</body>
+</html>
